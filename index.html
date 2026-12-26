@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="el">
 <head>
@@ -6,141 +5,143 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Subnetting Visualizer</title>
 <link rel="stylesheet" href="style.css">
+<style>
+.pr-tabs{display:flex;gap:8px;justify-content:center;margin:16px}
+.pr-tabs button[aria-pressed=true]{outline:3px solid currentColor;font-weight:bold}
+#practice{max-width:520px;margin:0 auto;padding:16px}
+#practice label{display:flex;justify-content:space-between;gap:8px;margin:10px 0}
+#practice input{width:11em;max-width:55%;padding:6px;font-size:16px;color:#111;background:#fff;border:2px solid #888}
+#practice input.ok{background:#cdeed6}#practice input.no{background:#ffd9d4}
+#practice button{margin:4px;padding:8px 14px}
+#pr-msg{white-space:pre-line}
+</style>
 </head>
 <body>
 
 <header class="main-header">
   <h1>🌐 Subnetting Visualizer</h1>
-
   <div class="creator-signature">
     Κουρτίδης Δημήτριος | ΠΕ86 Πληροφορικής | Αλεξανδρούπολη
   </div>
 </header>
 
-<!-- CONTROLS -->
+<nav class="pr-tabs">
+  <button id="pr-tab1" aria-pressed="true">Οπτικοποίηση</button>
+  <button id="pr-tab2" aria-pressed="false">Εξάσκηση</button>
+</nav>
 
+<div id="viz">
 <section class="controls">
-
-  <div class="input-group">
-    <label for="ip">IP Address</label>
-    <input id="ip" value="192.168.1.0">
-  </div>
-
-  <div class="input-group">
-    <label for="baseCidr">Base CIDR</label>
-    <input id="baseCidr" type="number" value="24" min="0" max="30">
-  </div>
-
+  <div class="input-group"><label for="ip">Διεύθυνση IP (IP Address)</label><input id="ip" value="192.168.1.0"></div>
+  <div class="input-group"><label for="baseCidr">Αρχικό πρόθεμα (Base CIDR)</label><input id="baseCidr" type="number" value="24" min="0" max="30"></div>
   <div class="mode-section">
-
-    <h3>Mode</h3>
-
+    <h3>Τρόπος υπολογισμού (Mode)</h3>
     <div class="mode-row">
-      <label>
-        <input type="radio" name="mode" value="subnets" checked>
-        Υποδίκτυα
-      </label>
-
+      <label><input type="radio" name="mode" value="subnets" checked> Πλήθος υποδικτύων (Subnets)</label>
       <input id="subnetCount" type="number" value="4" min="1">
     </div>
-
     <div class="mode-row">
-      <label>
-        <input type="radio" name="mode" value="hosts">
-        Hosts / subnet
-      </label>
-
+      <label><input type="radio" name="mode" value="hosts"> Υπολογιστές ανά υποδίκτυο (Hosts / subnet)</label>
       <input id="hostCount" type="number" value="50" min="1">
     </div>
-
   </div>
-
   <div class="buttons">
     <button id="startBtn">Υπολογισμός</button>
-    <button id="playBtn">▶ Play</button>
-    <button id="nextBtn">Next Subnet</button>
-    <button id="pauseBtn">⏸ Pause</button>
-    <button id="resetBtn">↺ Reset</button>
+    <button id="playBtn">▶ Αναπαραγωγή (Play)</button>
+    <button id="nextBtn">Επόμενο υποδίκτυο (Next)</button>
+    <button id="pauseBtn">⏸ Παύση (Pause)</button>
+    <button id="resetBtn">↺ Επαναφορά (Reset)</button>
   </div>
-
 </section>
-
-<!-- CIDR INFORMATION -->
-
-<section class="info-section">
-  <h2 id="info"></h2>
-</section>
-
-<!-- SUBNETS TABLE - MOVED UP -->
-
+<section class="info-section"><h2 id="info"></h2></section>
 <section class="table-section">
-
-  <h2>Subnets Table</h2>
-
+  <h2>Πίνακας υποδικτύων (Subnets Table)</h2>
   <div class="table-container">
     <table id="table">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Network</th>
-          <th>First Host</th>
-          <th>Last Host</th>
-          <th>Broadcast</th>
-        </tr>
-      </thead>
+      <thead><tr><th>#</th><th>Δίκτυο (Network)</th><th>Πρώτος host (First Host)</th><th>Τελευταίος host (Last Host)</th><th>Εκπομπή (Broadcast)</th></tr></thead>
       <tbody></tbody>
     </table>
   </div>
-
 </section>
-
-<!-- MAIN VISUALIZATION AREA -->
-
 <section class="visualization-layout">
-
-  <!-- LEFT: BINARY VIEW -->
-
   <div class="binary-panel">
-
-    <h2>Binary View</h2>
-
+    <h2>Δυαδική προβολή (Binary View)</h2>
     <div id="bits"></div>
-
-    <div class="legend">
-      <span class="network">Network</span>
-      <span class="subnet">Subnet</span>
-      <span class="host">Host</span>
-    </div>
-
+    <div class="legend"><span class="network">Δίκτυο (Network)</span><span class="subnet">Υποδίκτυο (Subnet)</span><span class="host">Υπολογιστής (Host)</span></div>
   </div>
-
-  <!-- RIGHT: CURRENT SUBNET DETAILS -->
-
   <div id="subnetDetails" class="subnet-details">
-
     <h2 id="subnetTitle">Υποδίκτυο</h2>
-
-    <div class="counter-box">
-      Binary Counter:
-      <strong id="subnetCounter">00</strong>
-      <span id="subnetProgress"></span>
-    </div>
-
-    <div class="address-box network-address">
-      <h3>🌐 Network Address</h3>
-      <div id="networkAddress">-</div>
-    </div>
-
-    <div class="address-box broadcast-address">
-      <h3>📡 Broadcast Address</h3>
-      <div id="broadcastAddress">-</div>
-    </div>
-
+    <div class="counter-box">Δυαδικός μετρητής (Binary Counter): <strong id="subnetCounter">00</strong> <span id="subnetProgress"></span></div>
+    <div class="address-box network-address"><h3>🌐 Διεύθυνση δικτύου (Network Address)</h3><div id="networkAddress">-</div></div>
+    <div class="address-box broadcast-address"><h3>📡 Διεύθυνση εκπομπής (Broadcast Address)</h3><div id="broadcastAddress">-</div></div>
   </div>
-
 </section>
+</div>
+
+<div id="practice" hidden>
+  <h2>Εξάσκηση</h2>
+  <label>Διεύθυνση IP <input id="pr-ip" value="192.168.1.77"></label>
+  <label>Πρόθεμα CIDR (/) <input id="pr-p" type="number" min="1" max="30" value="26"></label>
+  <button id="pr-rand">Τυχαία άσκηση</button>
+  <p>Συμπλήρωσε για τη διεύθυνση και το πρόθεμα που δίνονται:</p>
+  <div id="pr-q"></div>
+  <button id="pr-check">Έλεγχος</button>
+  <button id="pr-show">Δείξε τη λύση</button>
+  <p id="pr-msg" aria-live="polite"></p>
+</div>
 
 <script src="script.js"></script>
-
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const names=['Μάσκα υποδικτύου','Διεύθυνση δικτύου','Πρώτος host','Τελευταίος host','Διεύθυνση εκπομπής (Broadcast)','Πλήθος hosts'];
+$('pr-q').innerHTML=names.map((n,i)=>`<label>${n} <input id="pr-a${i}"></label>`).join('');
+const dot=n=>[24,16,8,0].map(s=>(n>>>s)&255).join('.');
+function solve(){
+  const parts=$('pr-ip').value.trim().split('.'), p=Number($('pr-p').value);
+  if(parts.length!==4||!parts.every(x=>/^\d{1,3}$/.test(x)&&+x<256)||!Number.isInteger(p)||p<1||p>30) return null;
+  const ip=parts.reduce((a,x)=>a*256+Number(x),0);
+  const mask=(0xFFFFFFFF<<(32-p))>>>0, net=(ip&mask)>>>0, bc=(net|~mask)>>>0;
+  return {p,ans:[dot(mask),dot(net),dot(net+1),dot(bc-1),dot(bc),String(2**(32-p)-2)]};
+}
+function clear(){
+  names.forEach((_,i)=>{$('pr-a'+i).value='';$('pr-a'+i).className='';});
+  $('pr-msg').textContent='';
+}
+function check(show){
+  const s=solve();
+  if(!s){$('pr-msg').textContent='Δώσε σωστή διεύθυνση IPv4 και πρόθεμα από 1 έως 30.';return;}
+  let good=0;
+  s.ans.forEach((a,i)=>{
+    const x=$('pr-a'+i);
+    if(show) x.value=a;
+    const ok=x.value.trim()===a;
+    x.className=ok?'ok':'no';
+    if(ok) good++;
+  });
+  $('pr-msg').textContent=`Σωστές απαντήσεις: ${good} από 6.`+(show||good===6?`
+Η μάσκα έχει ${s.p} άσους και ${32-s.p} μηδενικά.
+Δίκτυο = IP AND μάσκα.
+Broadcast = όλα τα bits των hosts ίσα με 1.
+Hosts = 2^${32-s.p} − 2 = ${s.ans[5]}.`:'');
+}
+$('pr-check').onclick=()=>check(false);
+$('pr-show').onclick=()=>check(true);
+$('pr-ip').oninput=$('pr-p').oninput=clear;
+$('pr-rand').onclick=()=>{
+  const r=n=>Math.floor(Math.random()*n);
+  $('pr-ip').value=`192.168.${r(256)}.${1+r(254)}`;
+  $('pr-p').value=24+r(7);
+  clear();
+};
+const tab=practice=>{
+  $('viz').hidden=practice;$('practice').hidden=!practice;
+  $('pr-tab1').setAttribute('aria-pressed',!practice);
+  $('pr-tab2').setAttribute('aria-pressed',practice);
+};
+$('pr-tab1').onclick=()=>tab(false);
+$('pr-tab2').onclick=()=>tab(true);
+})();
+</script>
 </body>
 </html>
